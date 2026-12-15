@@ -1,6 +1,6 @@
 # Order
 
-Generated on 2026-10-04 from the Sonora Management API spec. Do not edit; regenerate with `node scripts/sync-api-spec.js`.
+Generated on 2026-12-15 from the Sonora Management API spec. Do not edit; regenerate with `node scripts/sync-api-spec.js`.
 
 Paths are relative to the base URL the scripts already hold, so pass them to `--path` as written.
 
@@ -13,6 +13,7 @@ Paths are relative to the base URL the scripts already hold, so pass them to `--
 | POST | `Order/{id}/Comment` | Add order comment |
 | POST | `Order/{id}/Status/{status}/{transactionId}/{secondaryTransactionId}` | Update order status |
 | POST | `Order/{id}/TransactionData` | Update transaction data |
+| POST | `Order/{id}/Unlock` | Unlock order |
 | DELETE | `Order/{orderId}/OrderRow/{orderRowId}` | Cancel order row |
 | GET | `Order/ByExternalId/{externalId}/{include}` | Get order (external id) |
 | GET | `Order/ByPublicId/{publicId}/{include}` | Get order (public id) |
@@ -58,7 +59,7 @@ Returns: `object`
 
 ## PATCH Order/{id}
 
-Only the properties supplied are updated; omitted properties are left unchanged. An externalId may only be held by one order. Supplying one that is already set on a different order returns 409 Conflict and leaves the order untouched.
+Only the properties supplied are updated; omitted properties are left unchanged. An externalId may only be held by one order. Supplying one that is already set on a different order returns 409 Conflict and leaves the order untouched. MetaData is merged into the stored meta data key by key: a string value adds or replaces a key, null removes it, and keys left out are kept. An update that carries MetaData is all or nothing.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -117,6 +118,16 @@ Body: `API.Order.TransactionData`
 
 Returns: `BaseEnvelope`
 
+## POST Order/{id}/Unlock
+
+Releases any lock that was not set manually: an order created on hold, status OnHold, or a lock a service set. Calling it again is harmless. The order stays locked if it was locked manually or permanently, or if it is fraud-filtered and not accepted. Only the result "Unlocked" changed the order.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| id | path | integer (int32) | yes | The order id. |
+
+Returns: `Envelope-Order.Models.OrderUnlockResult`
+
 ## DELETE Order/{orderId}/OrderRow/{orderRowId}
 
 Cancels an order row. Can only be done on an order that has not been delivered or cancelled.
@@ -131,7 +142,7 @@ Returns: `BaseEnvelope`
 
 ## GET Order/ByExternalId/{externalId}/{include}
 
-Get order by external id, as set by an external system. An external id identifies a single order: the partial update endpoint rejects an id that is already set on another order, and the database enforces it with a unique index. The value must be URL encoded. If it contains a forward slash, use the order query endpoint instead.
+Get order by external id, as set by an external system. An external id identifies a single order. The partial update endpoint rejects an id that is already set on another order. The value must be URL encoded. If it contains a forward slash, use the order query endpoint instead.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -217,11 +228,13 @@ Returns: `Order.Models.Order[]`
 
 ## POST Order/Query/{page}
 
-The default page size is 1000. Paging is optimized for performance but may exhibit non-deterministic behavior—items can be duplicated or skipped across pages if the underlying data changes between requests. When fetching page 2 or higher, a BatchId must be included in the query object. This BatchId is provided in the response from page 1. Once a BatchId is supplied, the original order query filters are automatically reused, so it is not necessary to include them again.
+The default page size is 1000. Paging is optimized for performance but may exhibit non-deterministic behavior—items can be duplicated or skipped across pages if the underlying data changes between requests. When fetching page 2 or higher without a pageSize, a BatchId must be included in the query object. This BatchId is provided in the response from page 1. Once a BatchId is supplied, the original order query filters are automatically reused, so it is not necessary to include them again.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | page | path | integer (int32) | yes | The page to fetch. To start a new batched query it is mandatory to send in page=1. |
+| pageSize | query | integer (int32) |  | The number of orders per page, from 1 to 1000. Optional. With a pageSize and no BatchId, each page is counted and fetched on its own and no BatchId is returned. Ignored when the query has a BatchId. |
+| skip | query | integer (int32) |  | The number of orders to skip before the page starts. Optional. Requires pageSize and page 1, and cannot be combined with a BatchId. |
 
 Body: `Order.Models.OrderQuery`
 
@@ -262,7 +275,7 @@ An order.
 | CreatedAt | string (date-time) |  | Date and time when the order was created. |
 | UpdatedAt | string (date-time) |  | Date and time when the order was last updated. |
 | CompletedAt | string (date-time) |  | The date nd time when the order was completed (eg delivered and paid). |
-| Status | string |  | The order status. Possbile values: cancelled on-hold inactive refunded partial pending-payment backorder completed pending |
+| Status | string |  | The order status. Possbile values: cancelled on-hold inactive refunded partial pending-payment backorder completed pending When creating an order (case-insensitive): pending (or empty) - the order is activated on-hold - the order is created locked and then activated. Activation side effects (order confirmation, shipment preparation, events) still run. any other value - the order is created inactive |
 | Currency | string |  | ISO currency code. |
 | CurrencyRate | number (double) |  | The currency rate to SEK. |
 | MarketId | integer (int32) |  | The id of the market that this order originates from. |
@@ -307,6 +320,9 @@ An order.
 | PublicId | string (uuid) |  | The public id of this order. |
 | GoodsLabel | string |  | An optional text usually used to mark the goods. The value may be included on the shipment so it can be printed on packaging, labels, or other markings that follow the goods. |
 | CustomerOrderNumber | string |  | An optional customer-supplied reference number for the order. Use this field to include your own internal order number, PO number, or tracking identifier. The value is not validated or required to be unique. |
+| SalesOrganizationId | integer (int32) |  | The id of the sales organisation the order is attributed to. Optional. Set only when the order is created. When all three sales ids are left out, the MetaData key "Sales: Organization Id" is used if it holds a positive integer. Left out of the response when the order has none. |
+| SalesRepId | integer (int32) |  | The id of the sales rep the order is attributed to. Optional. Set only when the order is created. When all three sales ids are left out, the MetaData key "Sales: Rep Id" is used if it holds a positive integer. Left out of the response when the order has none. |
+| SalesDistrictId | integer (int32) |  | The id of the sales district the order is attributed to. Optional. Set only when the order is created. When all three sales ids are left out, the MetaData key "Sales: District Id" is used if it holds a positive integer. Left out of the response when the order has none. |
 
 ### Envelope-Int
 
@@ -330,6 +346,7 @@ An update operation on an order.
 | ReturnParcelNumber | string |  | Parcel number (tracking number) for a return shipment. |
 | GoodsLabel | string |  | An optional text usually used to mark the goods. The value may be included on the shipment so it can be printed on packaging, labels, or other markings that follow the goods. |
 | CustomerOrderNumber | string |  | An optional customer-supplied reference number for the order. Use this field to include your own internal order number, PO number, or tracking identifier. The value is not validated or required to be unique. |
+| MetaData | object |  | Keys to merge into the order's meta data. A key with a string value is added, or replaces the stored value. A key with null removes the stored key, and removing a key the order does not have is not an error. Keys left out are kept. Leave MetaData out, or send null, to keep the stored meta data as it is. There is no way to replace the whole meta data. Keys must not be empty or whitespace. |
 
 ### API.Order.OrderComment
 
@@ -354,6 +371,16 @@ A base envelope for the result of an action.
 |---|---|---|---|
 | OrderId | integer (int32) |  |  |
 | TransactionId | string |  |  |
+
+### Envelope-Order.Models.OrderUnlockResult
+
+An envelope for the result and resource returned from an action.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| Resource | enum(Unlocked, NotLocked, LockedManually, LockedPermanently, FraudFiltered) |  | The resource on which the action was taken. |
+| Message | string |  | A status message for the action taken. |
+| Details | string[] |  | Any validation messages for the data on the current action. |
 
 ### Envelope-Order.Capture
 
@@ -412,6 +439,8 @@ An order query.
 | GroupOrderRows | boolean |  | Used to group order rows in order responses. This overrides the users default setting. |
 | IncludeRowIds | boolean |  | Used together with GroupOrderRows to include the row IDs in the response. Default is false. |
 | BatchId | string (uuid) |  | Used to fetch orders where the result set is split into batches. |
+| NewestFirst | boolean |  | If true, orders are sorted by creation date, newest first. Default is false, which sorts by order id. |
+| Search | string |  | An order number, or part of one: 1 to 10 digits. Only orders whose id contains it are returned. |
 
 ### PagedEnvelope-List-Order.Models.Order
 

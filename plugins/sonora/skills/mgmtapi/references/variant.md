@@ -1,6 +1,6 @@
 # Variant
 
-Generated on 2026-10-04 from the Sonora Management API spec. Do not edit; regenerate with `node scripts/sync-api-spec.js`.
+Generated on 2026-12-15 from the Sonora Management API spec. Do not edit; regenerate with `node scripts/sync-api-spec.js`.
 
 Paths are relative to the base URL the scripts already hold, so pass them to `--path` as written.
 
@@ -16,6 +16,7 @@ Paths are relative to the base URL the scripts already hold, so pass them to `--
 | DELETE | `Variant/Label/{label}` | Delete a variant label |
 | PUT | `Variant/Label/{oldLabel}` | Update an existing variant label |
 | GET | `Variant/Labels` | Get variant labels |
+| GET | `Variant/Labels/Localized` | Get localized variant labels |
 | POST | `VariantGroup` | Create variant group |
 | DELETE | `VariantGroup/{groupId}` | Delete variant group (group id) |
 | GET | `VariantGroup/{groupId}` | Get variant group (group id) |
@@ -49,7 +50,7 @@ Returns: `Envelope-Variant.Models.Read.VariantGroup`
 
 ## PUT Variant/{productId}
 
-Updates the variant details for the product with the provided id.
+Updates the variant details for the product with the provided id. The value translations in LocalizedValues are saved with each value. A variant without LocalizedValues keeps its translations.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -112,7 +113,7 @@ Returns: `Envelope-Variant.Models.Read.VariantGroup`
 
 ## POST Variant/Label
 
-Adds a new variant label.
+Adds a new variant label, and the translations in LocalizedLabels when they are set.
 
 Body: `Variant.Models.Write.VariantLabel`
 
@@ -130,7 +131,7 @@ Returns: `BaseEnvelope`
 
 ## PUT Variant/Label/{oldLabel}
 
-Updates an existing variant label.
+Updates an existing variant label, and the translations in LocalizedLabels when they are set. A label that is used by products cannot be renamed, but its translations can be updated by sending the same label. When a stored translation changes, every product that uses the label gets a product update.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -145,6 +146,12 @@ Returns: `BaseEnvelope`
 Gets all valid variant labels.
 
 Returns: `Envelope-List-System.String`
+
+## GET Variant/Labels/Localized
+
+Gets all valid variant labels with their translations.
+
+Returns: `Envelope-List-Variant.Models.Read.VariantLabel`
 
 ## POST VariantGroup
 
@@ -194,7 +201,7 @@ Returns: `Envelope-Variant.Models.Read.VariantGroup`
 
 ## PUT VariantGroup/{groupId}/{productId}
 
-Adds a product to an existing variant group.
+Adds a product to an existing variant group. The value translations in LocalizedValues are saved with each value.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -227,6 +234,7 @@ A variant of a product.
 |---|---|---|---|
 | Label | string |  | The name of the variant, eg "Color", "Weight" etc. |
 | Value | string |  | The value of this variant, eg "Blue", "250g" etc. |
+| LocalizedValues | Shared.Models.LocalizableContent[] |  | Optional translations of the value, such as "Blå" for "sv". Value stays the default. Leave it out to keep the existing translations. A listed language is saved, and a listed language with an empty Content has its translation deleted. |
 
 ### Envelope-List-Variant.Models.Read.Variant
 
@@ -260,9 +268,12 @@ A variant group for a collection of related variants.
 
 ### Variant.Models.Write.VariantLabel
 
+A variant label, the name of a variant dimension such as "Color".
+
 | Field | Type | Required | Description |
 |---|---|---|---|
-| Label | string |  |  |
+| Label | string |  | The default name of the variant label, such as "Color". |
+| LocalizedLabels | Shared.Models.LocalizableContent[] |  | Optional translations of the label, such as "Färg" for "sv". Leave it out to keep the existing translations. A listed language is saved, and a listed language with an empty Content has its translation deleted. |
 
 ### Envelope-List-System.String
 
@@ -271,6 +282,16 @@ An envelope for the result and resource returned from an action.
 | Field | Type | Required | Description |
 |---|---|---|---|
 | Resource | string[] |  | The resource on which the action was taken. |
+| Message | string |  | A status message for the action taken. |
+| Details | string[] |  | Any validation messages for the data on the current action. |
+
+### Envelope-List-Variant.Models.Read.VariantLabel
+
+An envelope for the result and resource returned from an action.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| Resource | Variant.Models.Read.VariantLabel[] |  | The resource on which the action was taken. |
 | Message | string |  | A status message for the action taken. |
 | Details | string[] |  | Any validation messages for the data on the current action. |
 
@@ -287,6 +308,15 @@ A variant group for a collection of related variants.
 | ProductIds | integer (int32)[] |  | The product ids of the variants that belong to this group. |
 | Products | Product.Models.Read.Product[] |  | Products belonging to the Variant group. Only included when parameter "include" is supplied in the query string. |
 
+### Shared.Models.LocalizableContent
+
+A piece of localized content.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| LanguageCode | string |  | The 2-letter ISO 639-1 language code for this locale. |
+| Content | string |  | The localized content. |
+
 ### Variant.Models.Read.Variant
 
 A variant of a product.
@@ -297,6 +327,8 @@ A variant of a product.
 | GroupId | integer (int32) |  | The id of the group this variant belongs to. |
 | Label | string |  | The name of the variant information, eg "Weight", "Length" etc. |
 | Value | string |  | The value of the variant information, eg "250g", "89cm" etc. |
+| LocalizedLabels | Shared.Models.LocalizableContent[] |  | The translations of Label. Languages without a translation are left out. |
+| LocalizedValues | Shared.Models.LocalizableContent[] |  | The translations of Value. Languages without a translation are left out. |
 
 ### Product.Models.Write.Product
 
@@ -313,9 +345,9 @@ A product.
 | LongTexts | Shared.Models.LocalizableContent[] |  | Localized long texts for the product. |
 | TechTexts | Shared.Models.LocalizableContent[] |  | Localized tech texts for the product. |
 | Meta | Product.Models.ProductMeta |  |  |
-| BrandId | integer (int32) |  | The brand of the product. |
+| BrandId | integer (int32) |  | The brand of the product. 0 is only accepted on create or for a product that already has no brand. A product without a brand is not shown in the storefront or checkout. |
 | MaxDiscountPercentage | integer (int32) |  | Maximum discount percentage for the product. |
-| SupplierId | integer (int32) |  | The supplier id of the product. |
+| SupplierId | integer (int32) |  | The supplier id of the product. 0 means no supplier. |
 | Items | Product.Models.Write.ProductItem[] |  | The items belonging to the product. |
 | CategoryIds | integer (int32)[] |  | The category ids the product belongs to. The first category id will be the main category. A product must belong to at least one category to be sellable. |
 | ParameterValues | ProductParameter.Models.Write.ProductParameterValue[] |  | The parameter values associated with the product. Only valid for product creation. |
@@ -334,6 +366,15 @@ A product.
 | Width | integer (int32) |  | The width of the product in millimeters (mm). Can also be set on product item level. |
 | Height | integer (int32) |  | The height of the product in millimeters (mm). Can also be set on product item level. |
 | SortOrder | Product.Models.Write.SortOrder |  |  |
+
+### Variant.Models.Read.VariantLabel
+
+A variant label, the name of a variant dimension such as "Color", with its translations.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| Label | string |  | The default name of the variant label, such as "Color". |
+| LocalizedLabels | Shared.Models.LocalizableContent[] |  | The translations of Label. Languages without a translation are left out. |
 
 ### Product.Models.Read.Product
 
@@ -387,15 +428,6 @@ A product.
 | Width | integer (int32) |  | The width of the product in millimeters (mm). Can also be set on product item level. |
 | Height | integer (int32) |  | The height of the product in millimeters (mm). Can also be set on product item level. |
 
-### Shared.Models.LocalizableContent
-
-A piece of localized content.
-
-| Field | Type | Required | Description |
-|---|---|---|---|
-| LanguageCode | string |  | The 2-letter ISO 639-1 language code for this locale. |
-| Content | string |  | The localized content. |
-
 ### Product.Models.ProductMeta
 
 Meta information for a product.
@@ -423,7 +455,7 @@ A product item belonging to a product.
 | Gtin | string |  | The GTIN number for the item. Also known as EAN, UCC or UPS number. |
 | Active | boolean |  | The current state of the item. |
 | ExternalId | string |  | External Id of the product item. |
-| DateIncoming | string (date-time) |  | The date the item will be in stock again. |
+| DateIncoming | string (date-time) |  | The date the item will be in stock again. On update, null keeps the stored date, and 2001-01-01 or any earlier date removes it. |
 
 ### ProductParameter.Models.Write.ProductParameterValue
 
@@ -433,7 +465,7 @@ A parameter value for a product.
 |---|---|---|---|
 | ProductId | integer (int32) |  | The product id of the parameter. This value can be omitted if the value is part of a product request. |
 | ParameterId | integer (int32) |  | The unique identifier of the parameter that this value belongs to. |
-| Value | string |  | The identifying value of the parameter. Although always presented as a string, the data within Value must validate against the ProductParameterType of the parameter: String = Any string. Float = Any floating point number. DateTime = Any date. Multi = Any predefined value id from the predefined set of values for this parameter. Single = Any predefined value id from the predefined set of values for this parameter. Headline = Any string. Tags = Any string, as part of a pipe-separated list. A string containing the pipe (\|) character is not allowed. |
+| Value | string |  | The identifying value of the parameter. Although always presented as a string, the data within Value must validate against the ProductParameterType of the parameter: String = Any string. Float = A number with at most one point or comma as the decimal separator and no thousands separator. DateTime = Any date. Multi = Any predefined value id from the predefined set of values for this parameter. Single = Any predefined value id from the predefined set of values for this parameter. Headline = Any string. Tags = Any string, as part of a pipe-separated list. A string containing the pipe (\|) character is not allowed. |
 | LocalizedDescriptions | Shared.Models.LocalizableContent[] |  | The localized descriptions of the parameter. Only used for parameter types String or Headline. |
 
 ### Market.Models.Market
@@ -573,6 +605,7 @@ A canonical product url for a specific market and language.
 | Url | string |  | The canonical url to the product. |
 | Market | integer (int32) |  | The market of the url. |
 | Countries | string[] |  | The countries or regions of the url. |
+| MarketIds | string[] |  | The Merchant API market ids the url serves, such as SE\|EUR. |
 | Language | string |  | The language code of the url. |
 
 ### Product.Models.Read.RelatedProduct

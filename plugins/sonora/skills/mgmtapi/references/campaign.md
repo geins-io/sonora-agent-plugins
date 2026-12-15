@@ -1,6 +1,6 @@
 # Campaign
 
-Generated on 2026-10-04 from the Sonora Management API spec. Do not edit; regenerate with `node scripts/sync-api-spec.js`.
+Generated on 2026-12-15 from the Sonora Management API spec. Do not edit; regenerate with `node scripts/sync-api-spec.js`.
 
 Paths are relative to the base URL the scripts already hold, so pass them to `--path` as written.
 
@@ -60,7 +60,7 @@ Returns: `Envelope-CampaignDetailItem`
 
 ## PUT Campaign/{id}
 
-If the campaign does not exist, it will be created. Partial updates are not supported.
+If the campaign does not exist, it will be created. The id of a deleted campaign can't be used again. Partial updates are not supported.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|

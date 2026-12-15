@@ -1,6 +1,6 @@
 # Product
 
-Generated on 2026-10-04 from the Sonora Management API spec. Do not edit; regenerate with `node scripts/sync-api-spec.js`.
+Generated on 2026-12-15 from the Sonora Management API spec. Do not edit; regenerate with `node scripts/sync-api-spec.js`.
 
 Paths are relative to the base URL the scripts already hold, so pass them to `--path` as written.
 
@@ -72,7 +72,7 @@ Creates a new product.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
-| include | query | string |  | Set to empty string to only include basic product data or null to not include any product data. Valid options: Names, ShortTexts, LongTexts, TechTexts, Items, Prices, Categories, Parameters, Variants, Markets, Images, Feeds, Urls, ShippingFees, RelatedProducts, DiscountCampaigns, LowestPrice, Meta |
+| include | query | string |  | Set to empty string to only include basic product data or null to not include any product data. Valid options: Names, ShortTexts, LongTexts, TechTexts, Items, Prices, Categories, Parameters, Variants, Markets, Images, Feeds, Urls, ShippingFees, RelatedProducts, DiscountCampaigns, LowestPrice, Meta, CurrencyUrls |
 
 Body: `Product.Models.Write.Product`
 
@@ -97,7 +97,7 @@ Gets a specific product. Make sure to include relevant child-collections in the 
 |---|---|---|---|---|
 | productId | path | string | yes | The id of the product to get. |
 | productIdType | query | enum(0, 1, 2, 3) |  | The type of product id supplied. 0 = Internal. Internal product id set by Geins. Eg: 10001. 1 = ArticleNumber. Article number set by customer. Eg: ABC123. 2 = MarketPrefixedInternal. Internal product id set by Geins, prefixed with market. Eg: SE10001. 3 = MarketPrefixedArticleNumber. Article number set by customer, prefixed with market. Eg: SEABC123. |
-| include | query | string |  | Set to empty string to only include basic product data or null to not include any product data. Valid options: Names, ShortTexts, LongTexts, TechTexts, Items, Prices, Categories, Parameters, Variants, Markets, Images, Feeds, Urls, ShippingFees, RelatedProducts, DiscountCampaigns, LowestPrice, Meta |
+| include | query | string |  | Set to empty string to only include basic product data or null to not include any product data. Valid options: Names, ShortTexts, LongTexts, TechTexts, Items, Prices, Categories, Parameters, Variants, Markets, Images, Feeds, Urls, ShippingFees, RelatedProducts, DiscountCampaigns, LowestPrice, Meta, CurrencyUrls |
 
 Returns: `Envelope-Product.Models.Read.Product`
 
@@ -109,7 +109,7 @@ Updates a product.
 |---|---|---|---|---|
 | productId | path | string | yes | The id of the product to update. |
 | productIdType | query | enum(0, 1, 2, 3) |  | The type of product id supplied. 0 = Internal. Internal product id set by Geins. Eg: 10001. 1 = ArticleNumber. Article number set by customer. Eg: ABC123. 2 = MarketPrefixedInternal. Internal product id set by Geins, prefixed with market. Eg: SE10001. 3 = MarketPrefixedArticleNumber. Article number set by customer, prefixed with market. Eg: SEABC123. |
-| include | query | string |  | Set to empty string to only include basic product data or null to not include any product data. Valid options: Names, ShortTexts, LongTexts, TechTexts, Items, Prices, Categories, Parameters, Variants, Markets, Images, Feeds, Urls, ShippingFees, RelatedProducts, DiscountCampaigns, LowestPrice, Meta |
+| include | query | string |  | Set to empty string to only include basic product data or null to not include any product data. Valid options: Names, ShortTexts, LongTexts, TechTexts, Items, Prices, Categories, Parameters, Variants, Markets, Images, Feeds, Urls, ShippingFees, RelatedProducts, DiscountCampaigns, LowestPrice, Meta, CurrencyUrls |
 
 Body: `Product.Models.Write.Product`
 
@@ -321,7 +321,7 @@ Returns: `Product.Models.PurchasePriceEnvelope`
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
-| include | query | string |  | Set to empty string to only include basic product data or null to not include any product data. Valid options: Names, ShortTexts, LongTexts, TechTexts, Items, Prices, Categories, Parameters, Variants, Markets, Images, Feeds, Urls, ShippingFees, RelatedProducts, DiscountCampaigns, LowestPrice, Meta |
+| include | query | string |  | Set to empty string to only include basic product data or null to not include any product data. Valid options: Names, ShortTexts, LongTexts, TechTexts, Items, Prices, Categories, Parameters, Variants, Markets, Images, Feeds, Urls, ShippingFees, RelatedProducts, DiscountCampaigns, LowestPrice, Meta, CurrencyUrls |
 
 Body: `Product.Models.ProductQuery`
 
@@ -329,12 +329,13 @@ Returns: `PagedEnvelope-List-Product.Models.Read.Product`
 
 ## POST Product/Query/{page}
 
-The batch id is mandatory when fetching any page other than the first page. If no batch id is provided for the first page, then a new batch is created. Batch id and pagination information can be found in the response.
+The batch id is mandatory when fetching any page other than the first page. If no batch id is provided for the first page, then a new batch is created. Batch id and pagination information can be found in the response. To page without a batch, send `AfterProductId` instead of a batch id: 0 for the first page, then the last product id of the previous page, until `HasMoreRows` is false. Such a page comes in product id order. Its `RowCount` and `PageCount` are 0, because the query does not count the matches.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | page | path | integer (int32) | yes | The page to fetch. To start a new batched query it is mandatory to send in page=1. |
-| include | query | string |  | Set to empty string to only include basic product data or null to not include any product data. Valid options: Names, ShortTexts, LongTexts, TechTexts, Items, Prices, Categories, Parameters, Variants, Markets, Images, Feeds, Urls, ShippingFees, RelatedProducts, DiscountCampaigns, LowestPrice, Meta |
+| include | query | string |  | Set to empty string to only include basic product data or null to not include any product data. Valid options: Names, ShortTexts, LongTexts, TechTexts, Items, Prices, Categories, Parameters, Variants, Markets, Images, Feeds, Urls, ShippingFees, RelatedProducts, DiscountCampaigns, LowestPrice, Meta, CurrencyUrls |
+| pageSize | query | integer (int32) |  | The number of products per page. Optional. Default value is 1000, which is also the maximum. Use the same page size for every page of a batch. |
 
 Body: `Product.Models.ProductQuery`
 
@@ -356,7 +357,7 @@ Returns: `Envelope-Int`
 
 ## DELETE Product/RelationTypes/{id}
 
-Deletes a product relation type
+Deletes a product relation type and every product relation that uses it
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
@@ -433,9 +434,9 @@ A product.
 | LongTexts | Shared.Models.LocalizableContent[] |  | Localized long texts for the product. |
 | TechTexts | Shared.Models.LocalizableContent[] |  | Localized tech texts for the product. |
 | Meta | Product.Models.ProductMeta |  |  |
-| BrandId | integer (int32) |  | The brand of the product. |
+| BrandId | integer (int32) |  | The brand of the product. 0 is only accepted on create or for a product that already has no brand. A product without a brand is not shown in the storefront or checkout. |
 | MaxDiscountPercentage | integer (int32) |  | Maximum discount percentage for the product. |
-| SupplierId | integer (int32) |  | The supplier id of the product. |
+| SupplierId | integer (int32) |  | The supplier id of the product. 0 means no supplier. |
 | Items | Product.Models.Write.ProductItem[] |  | The items belonging to the product. |
 | CategoryIds | integer (int32)[] |  | The category ids the product belongs to. The first category id will be the main category. A product must belong to at least one category to be sellable. |
 | ParameterValues | ProductParameter.Models.Write.ProductParameterValue[] |  | The parameter values associated with the product. Only valid for product creation. |
@@ -497,7 +498,7 @@ A product item belonging to a product.
 | Gtin | string |  | The GTIN number for the item. Also known as EAN, UCC or UPS number. |
 | Active | boolean |  | The current state of the item. |
 | ExternalId | string |  | External Id of the product item. |
-| DateIncoming | string (date-time) |  | The date the item will be in stock again. |
+| DateIncoming | string (date-time) |  | The date the item will be in stock again. On update, null keeps the stored date, and 2001-01-01 or any earlier date removes it. |
 
 ### Envelope-Product.Models.Read.ProductItem
 
@@ -523,7 +524,7 @@ An envelope for the result and resource returned from an action.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| Value | string |  | The identifying value of the parameter. Although always presented as a string, the data within Value must validate against the ProductParameterType of the parameter: String = Any string. Float = Any floating point number. DateTime = Any date. Multi = Any predefined value id from the predefined set of values for this parameter. Single = Any predefined value id from the predefined set of values for this parameter. Headline = Any string. Tags = Any string, as part of a pipe-separated list. A string containing the pipe (\|) character is not allowed. |
+| Value | string |  | The identifying value of the parameter. Although always presented as a string, the data within Value must validate against the ProductParameterType of the parameter: String = Any string. Float = A number with at most one point or comma as the decimal separator and no thousands separator. DateTime = Any date. Multi = Any predefined value id from the predefined set of values for this parameter. Single = Any predefined value id from the predefined set of values for this parameter. Headline = Any string. Tags = Any string, as part of a pipe-separated list. A string containing the pipe (\|) character is not allowed. |
 | LocalizedDescriptions | Shared.Models.LocalizableContent[] |  | The localized descriptions of the parameter. Only used for parameter types String or Headline. |
 
 ### Product.Models.Write.RelatedProduct
@@ -669,6 +670,7 @@ A product query. All fields are optional.
 | OnlyInStock | boolean |  | Limits query to only include products that are in stock. |
 | FeedId | integer (int32) |  | Limits query to only include products contained in the specified feed. |
 | BatchId | string (uuid) |  | Used to fetch products where the result set is split into batches. |
+| AfterProductId | integer (int32) |  | Used to fetch products in product id order without a batch. Send 0 for the first page, then the last product id of the previous page. Cannot be combined with BatchId. |
 
 ### PagedEnvelope-List-Product.Models.Read.Product
 
@@ -799,7 +801,7 @@ A parameter value for a product.
 |---|---|---|---|
 | ProductId | integer (int32) |  | The product id of the parameter. This value can be omitted if the value is part of a product request. |
 | ParameterId | integer (int32) |  | The unique identifier of the parameter that this value belongs to. |
-| Value | string |  | The identifying value of the parameter. Although always presented as a string, the data within Value must validate against the ProductParameterType of the parameter: String = Any string. Float = Any floating point number. DateTime = Any date. Multi = Any predefined value id from the predefined set of values for this parameter. Single = Any predefined value id from the predefined set of values for this parameter. Headline = Any string. Tags = Any string, as part of a pipe-separated list. A string containing the pipe (\|) character is not allowed. |
+| Value | string |  | The identifying value of the parameter. Although always presented as a string, the data within Value must validate against the ProductParameterType of the parameter: String = Any string. Float = A number with at most one point or comma as the decimal separator and no thousands separator. DateTime = Any date. Multi = Any predefined value id from the predefined set of values for this parameter. Single = Any predefined value id from the predefined set of values for this parameter. Headline = Any string. Tags = Any string, as part of a pipe-separated list. A string containing the pipe (\|) character is not allowed. |
 | LocalizedDescriptions | Shared.Models.LocalizableContent[] |  | The localized descriptions of the parameter. Only used for parameter types String or Headline. |
 
 ### Variant.Models.Write.Variant
@@ -810,6 +812,7 @@ A variant of a product.
 |---|---|---|---|
 | Label | string |  | The name of the variant, eg "Color", "Weight" etc. |
 | Value | string |  | The value of this variant, eg "Blue", "250g" etc. |
+| LocalizedValues | Shared.Models.LocalizableContent[] |  | Optional translations of the value, such as "Blå" for "sv". Value stays the default. Leave it out to keep the existing translations. A listed language is saved, and a listed language with an empty Content has its translation deleted. |
 
 ### Market.Models.Market
 
@@ -1070,6 +1073,8 @@ A variant of a product.
 | GroupId | integer (int32) |  | The id of the group this variant belongs to. |
 | Label | string |  | The name of the variant information, eg "Weight", "Length" etc. |
 | Value | string |  | The value of the variant information, eg "250g", "89cm" etc. |
+| LocalizedLabels | Shared.Models.LocalizableContent[] |  | The translations of Label. Languages without a translation are left out. |
+| LocalizedValues | Shared.Models.LocalizableContent[] |  | The translations of Value. Languages without a translation are left out. |
 
 ### Product.Models.Read.FeedMembership
 
@@ -1089,6 +1094,7 @@ A canonical product url for a specific market and language.
 | Url | string |  | The canonical url to the product. |
 | Market | integer (int32) |  | The market of the url. |
 | Countries | string[] |  | The countries or regions of the url. |
+| MarketIds | string[] |  | The Merchant API market ids the url serves, such as SE\|EUR. |
 | Language | string |  | The language code of the url. |
 
 ### Product.Models.Read.RelatedProduct

@@ -1,6 +1,6 @@
 # ProductImage
 
-Generated on 2026-10-04 from the Sonora Management API spec. Do not edit; regenerate with `node scripts/sync-api-spec.js`.
+Generated on 2026-12-15 from the Sonora Management API spec. Do not edit; regenerate with `node scripts/sync-api-spec.js`.
 
 Paths are relative to the base URL the scripts already hold, so pass them to `--path` as written.
 
@@ -33,24 +33,24 @@ Behaviour the spec does not state. Read before writing to this resource. Items m
 
 ## DELETE Product/{productId}/Image/{imageName}
 
-Deletes an image on a product. Does not delete the physical image file from storage.
+Deletes an image on a product. Does not delete the physical image file from storage. On an account using Assets Library, imageName is the image's path, such as products/shirts/front.jpg, and the image stays in Assets Library.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | productId | path | string | yes | The id of the product to update. |
-| imageName | path | string | yes | The file name of the image to delete. |
+| imageName | path | string | yes | The file name of the image to delete. On an account using Assets Library, the image's path. |
 | productIdType | query | enum(0, 1, 2, 3) |  | The type of product id supplied. 0 = Internal. Internal product id set by Geins. Eg: 10001. 1 = ArticleNumber. Article number set by customer. Eg: ABC123. 2 = MarketPrefixedInternal. Internal product id set by Geins, prefixed with market. Eg: SE10001. 3 = MarketPrefixedArticleNumber. Article number set by customer, prefixed with market. Eg: SEABC123. |
 
 Returns: `BaseEnvelope`
 
 ## POST Product/{productId}/Image/{imageName}
 
-Uploads a new image on a product. If an image with the same file name already exists, the image will still be uploaded but with a new unique name. The image is included in the body of the request as binary data.
+Uploads a new image on a product. If an image with the same file name already exists, the image will still be uploaded but with a new unique name. The image is included in the body of the request as binary data. On an account using Assets Library, imageName is the path the new image gets, such as products/shirts/front.jpg, and the response includes its Path and Url. A name with no folder, such as front.jpg, puts the image in the root of Assets Library.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | productId | path | string | yes | The id of the product to update. |
-| imageName | path | string | yes | The file name of the image that is uploaded. |
+| imageName | path | string | yes | The file name of the image that is uploaded. On an account using Assets Library, the image's path. |
 | position | query | integer (int32) |  | The relative position of the image in the list of images for the product. Will default to 1 if not set. |
 | isPrimaryImage | query | boolean |  | Specifies whether this image is the primary image on the product. Will not remove the image as primary image if set to false. |
 | productIdType | query | enum(0, 1, 2, 3) |  | The type of product id supplied. 0 = Internal. Internal product id set by Geins. Eg: 10001. 1 = ArticleNumber. Article number set by customer. Eg: ABC123. 2 = MarketPrefixedInternal. Internal product id set by Geins, prefixed with market. Eg: SE10001. 3 = MarketPrefixedArticleNumber. Article number set by customer, prefixed with market. Eg: SEABC123. |
@@ -61,12 +61,12 @@ Returns: `Envelope-Product.Models.Read.UploadedImage`
 
 ## PUT Product/{productId}/Image/{imageName}
 
-Creates or updates an image on a product. If an image with the same file already exists it will be replaced. The image is included in the body of the request as binary data.
+Creates or updates an image on a product. If an image with the same file already exists it will be replaced. The image is included in the body of the request as binary data. On an account using Assets Library, imageName is the path of an existing image, such as products/shirts/front.jpg, and the response includes its Path and Url. This route only replaces an image there and does not create one: a path with no image in Assets Library answers 404. Upload a new image with POST (Add product image). A name with no folder, such as front.jpg, is a path in the root of Assets Library.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | productId | path | string | yes | The id of the product to update. |
-| imageName | path | string | yes | The file name of the image that is uploaded. |
+| imageName | path | string | yes | The file name of the image that is uploaded. On an account using Assets Library, the image's path. |
 | position | query | integer (int32) |  | The relative position of the image in the list of images for the product. For new images this will default to 1 if not set. Leave as null to not change the position on an existing image. |
 | isPrimaryImage | query | boolean |  | Specifies whether this image is the primary image on the product. Will not remove the image as primary image if set to false. |
 | productIdType | query | enum(0, 1, 2, 3) |  | The type of product id supplied. 0 = Internal. Internal product id set by Geins. Eg: 10001. 1 = ArticleNumber. Article number set by customer. Eg: ABC123. 2 = MarketPrefixedInternal. Internal product id set by Geins, prefixed with market. Eg: SE10001. 3 = MarketPrefixedArticleNumber. Article number set by customer, prefixed with market. Eg: SEABC123. |
@@ -77,12 +77,12 @@ Returns: `Envelope-Product.Models.Read.UploadedImage`
 
 ## PUT Product/{productId}/ImageRelation/{imageName}
 
-Adds an existing image file name to a product without uploading a new image.
+Adds an existing image file name to a product without uploading a new image. On an account using Assets Library, imageName is the image's path, such as products/shirts/front.jpg, and the response includes its Path and Url.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | productId | path | string | yes | The id of the product to update. |
-| imageName | path | string | yes | The name of the existing image to set on the product. |
+| imageName | path | string | yes | The name of the existing image to set on the product. On an account using Assets Library, the image's path. |
 | position | query | integer (int32) |  | The relative position of the image in the list of images for the product. Will default to 1 if not set. |
 | isPrimaryImage | query | boolean |  | Specifies whether {imageName} should be set as the primary image of the product. |
 | productIdType | query | enum(0, 1, 2, 3) |  | The type of product id supplied in {productId}. 0 = Internal. Internal product id set by Geins. Eg: 10001. 1 = ArticleNumber. Article number set by customer. Eg: ABC123. 2 = MarketPrefixedInternal. Internal product id set by Geins, prefixed with market. Eg: SE10001. 3 = MarketPrefixedArticleNumber. Article number set by customer, prefixed with market. Eg: SEABC123. |
@@ -91,11 +91,11 @@ Returns: `Envelope-Product.Models.Read.UploadedImage`
 
 ## PUT Product/ImageRelation/{imageName}
 
-Adds an existing image file name to multiple products without uploading a new image. Maximum 10000 products can be updated in one call.
+Adds an existing image file name to multiple products without uploading a new image. Maximum 10000 products can be updated in one call. On an account using Assets Library, imageName is the image's path, such as products/shirts/front.jpg.
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
-| imageName | path | string | yes | The name of the existing image to set on the products. |
+| imageName | path | string | yes | The name of the existing image to set on the products. On an account using Assets Library, the image's path. |
 | position | query | integer (int32) |  | The relative position of the image in the list of images for the products. Will default to 1 if not set. |
 | isPrimaryImage | query | boolean |  | Specifies whether {imageName} should be set as the primary image of the products. |
 | productIdType | query | enum(0, 1, 2, 3) |  | The type of product id supplied in the request body. 0 = Internal. Internal product id set by Geins. Eg: 10001. 1 = ArticleNumber. Article number set by customer. Eg: ABC123. 2 = MarketPrefixedInternal. Internal product id set by Geins, prefixed with market. Eg: SE10001. 3 = MarketPrefixedArticleNumber. Article number set by customer, prefixed with market. Eg: SEABC123. |
@@ -148,5 +148,7 @@ The response of a product image relation batch request.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| FileName | string |  |  |
+| FileName | string |  | The image's file name. |
+| Path | string |  | The image's path in Assets Library. Only on an account using Assets Library. |
+| Url | string |  | The image's URL. Only on an account using Assets Library. |
 
