@@ -1,6 +1,6 @@
 # PriceList
 
-Generated on 2026-10-04 from the Sonora Management API spec. Do not edit; regenerate with `node scripts/sync-api-spec.js`.
+Generated on 2026-12-15 from the Sonora Management API spec. Do not edit; regenerate with `node scripts/sync-api-spec.js`.
 
 Paths are relative to the base URL the scripts already hold, so pass them to `--path` as written.
 

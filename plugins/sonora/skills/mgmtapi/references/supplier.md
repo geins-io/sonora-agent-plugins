@@ -1,12 +1,13 @@
 # Supplier
 
-Generated on 2026-10-04 from the Sonora Management API spec. Do not edit; regenerate with `node scripts/sync-api-spec.js`.
+Generated on 2026-12-15 from the Sonora Management API spec. Do not edit; regenerate with `node scripts/sync-api-spec.js`.
 
 Paths are relative to the base URL the scripts already hold, so pass them to `--path` as written.
 
 | Method | Path | Summary |
 |---|---|---|
 | POST | `Supplier` | Create supplier |
+| DELETE | `Supplier/{id}` | Delete supplier |
 | GET | `Supplier/{id}` | Get supplier |
 | PUT | `Supplier/{id}` | Update supplier |
 | POST | `Supplier/Query` | Query suppliers |
@@ -18,6 +19,16 @@ Creates a new supplier.
 Body: `Supplier.Models.Write.Supplier`
 
 Returns: `Envelope-Supplier.Models.Read.Supplier`
+
+## DELETE Supplier/{id}
+
+Deletes a specific supplier by id. Products that belong to the supplier are left without a supplier.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| id | path | integer (int32) | yes | The id of the supplier to delete. |
+
+Returns: `BaseEnvelope`
 
 ## GET Supplier/{id}
 
@@ -42,6 +53,8 @@ Body: `Supplier.Models.Write.Supplier`
 Returns: `Envelope-Supplier.Models.Read.Supplier`
 
 ## POST Supplier/Query
+
+Deleted suppliers are left out.
 
 Body: `Supplier.Models.SupplierQuery`
 
@@ -75,6 +88,15 @@ An envelope for the result and resource returned from an action.
 | Field | Type | Required | Description |
 |---|---|---|---|
 | Resource | Supplier.Models.Read.Supplier |  |  |
+| Message | string |  | A status message for the action taken. |
+| Details | string[] |  | Any validation messages for the data on the current action. |
+
+### BaseEnvelope
+
+A base envelope for the result of an action.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
 | Message | string |  | A status message for the action taken. |
 | Details | string[] |  | Any validation messages for the data on the current action. |
 

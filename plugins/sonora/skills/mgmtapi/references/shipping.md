@@ -1,6 +1,6 @@
 # Shipping
 
-Generated on 2026-10-04 from the Sonora Management API spec. Do not edit; regenerate with `node scripts/sync-api-spec.js`.
+Generated on 2026-12-15 from the Sonora Management API spec. Do not edit; regenerate with `node scripts/sync-api-spec.js`.
 
 Paths are relative to the base URL the scripts already hold, so pass them to `--path` as written.
 
@@ -53,7 +53,7 @@ Returns: `Envelope-List-Shipping.Models.Read.ParcelGroup`
 
 Body: `Shipping.Models.ShippingQuery`
 
-Returns: `Shipping.Models.ShippingOption[]`
+Returns: `Shipping.Models.ShippingQueryResult`
 
 ## Schemas
 
@@ -68,7 +68,7 @@ Creation options for new parcel groups.
 | MarkAsDelivered | boolean |  | Set to true to automatically mark orders as delivered upon creation of the parcel group. Defaults to false. Optional. |
 | SendDeliveryEmail | boolean |  | Set to true to automatically send delivery email upon creation of the parcel group. Requires that MarkAsDelivered is also set to true. Defaults to false. Optional. |
 | SignalCapturesCreated | boolean |  | Set to true to create captures and automatically signal capture events upon creation of the parcel group. Defaults to false. Optional. |
-| Force | boolean |  | Set to true to force creation of the parcel group even when the listed orders have no ungrouped parcels (for example when the order rows are marked as backorder). A new parcel is created for each forced order, covering the supplied {Carismar.MgmtAPI.Features.Shipping.Models.ParcelGroupOptions.OrderRowIds} for that order, or all rows of the order when no row ids are supplied for it. Defaults to false. Optional. |
+| Force | boolean |  | Set to true to force creation of the parcel group even when the listed orders have no ungrouped parcels (for example when the order rows are marked as backorder). A new parcel is created for each forced order, covering the supplied OrderRowIds for that order, or all rows of the order when no row ids are supplied for it. Defaults to false. Optional. |
 
 ### Envelope-Int
 
@@ -120,18 +120,14 @@ A query to filter shipping options by.
 | DeliveryOptionId | string (uuid) |  | nShift delivery option id. |
 | Order | Order.CheckoutOrder |  |  |
 | MinimumFreeShippingLimit | number (double) |  | The cart sum limit for free shipping. Used for conditions in the delivery checkout portal. |
+| LanguageCode | string |  | The language of the option texts, such as "sv". A culture such as "sv-SE" counts as its language. Without it, the order's locale sets the language. An unknown language, or a query with neither, gets the account's main language. Under nShift Delivery Checkout the API ignores it, and the nShift titles follow the order's locale. |
 
-### Shipping.Models.ShippingOption
+### Shipping.Models.ShippingQueryResult
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| Id | integer (int32) |  |  |
-| ExternalId | string |  |  |
-| Name | string |  |  |
-| Fee | number (double) |  |  |
-| Logo | string |  |  |
-| ShippingData | string |  |  |
-| Options | Shipping.Models.ShippingSubOption[] |  |  |
+| ShippingOptions | Shipping.Models.ShippingOption[] |  |  |
+| UdcJson | string |  | The nShift Delivery Checkout response, without the options that the API could not save. It is null without nShift Delivery Checkout. |
 
 ### Shipping.Models.Read.ParcelGroup
 
@@ -225,7 +221,7 @@ A query to filter shipping options by.
 | PaymentFeeIncVat | number (double) |  |  |
 | PaymentFeeExVat | number (double) |  |  |
 
-### Shipping.Models.ShippingSubOption
+### Shipping.Models.ShippingOption
 
 | Field | Type | Required | Description |
 |---|---|---|---|
@@ -235,6 +231,10 @@ A query to filter shipping options by.
 | Fee | number (double) |  |  |
 | Logo | string |  |  |
 | ShippingData | string |  |  |
+| Options | Shipping.Models.ShippingSubOption[] |  |  |
+| Title | string |  | The title to show the shopper, in the query's language or else the main language. In the same language, a rate's title takes precedence over its method's. With no title set, it is the method's name. Under nShift Delivery Checkout, it is the nShift name. |
+| Subtitle | string |  | The subtitle in the query's language or else the main language, or null when none is set. It is null under nShift Delivery Checkout. |
+| Description | string |  | The description in the query's language or else the main language, or null when none is set. It is null under nShift Delivery Checkout. |
 
 ### Shipping.Models.Read.Parcel
 
@@ -301,4 +301,18 @@ A query to filter shipping options by.
 | Type | integer (int32) |  |  |
 | Name | string |  |  |
 | TypeAsEnum | enum(0, 1, 2) |  | 0 = Normal 1 = All 2 = Any |
+
+### Shipping.Models.ShippingSubOption
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| Id | integer (int32) |  |  |
+| ExternalId | string |  |  |
+| Name | string |  |  |
+| Fee | number (double) |  |  |
+| Logo | string |  |  |
+| ShippingData | string |  |  |
+| Title | string |  | The nShift name. Sub-options come only from nShift Delivery Checkout. |
+| Subtitle | string |  | It is always null. Sub-options come only from nShift Delivery Checkout. |
+| Description | string |  | It is always null. Sub-options come only from nShift Delivery Checkout. |
 

@@ -1,6 +1,6 @@
 # ProductParameter
 
-Generated on 2026-10-04 from the Sonora Management API spec. Do not edit; regenerate with `node scripts/sync-api-spec.js`.
+Generated on 2026-12-15 from the Sonora Management API spec. Do not edit; regenerate with `node scripts/sync-api-spec.js`.
 
 Paths are relative to the base URL the scripts already hold, so pass them to `--path` as written.
 
@@ -163,7 +163,7 @@ A product parameter to create or update.
 |---|---|---|---|
 | ParameterId | integer (int32) |  | The unique identifier for the parameter. |
 | GroupId | integer (int32) |  | The unique identifier of the group that this parameter belongs to. |
-| ParameterType | enum(1, 2, 3, 4, 5, 6, 7) |  | The type of parameter. 1 = String. Any string value. 2 = Float. Any floating point number. Period as decimal separator and no thousands separator. Eg: 10001.789. 3 = DateTime. Any ISO 8601 date. Eg: 2017-03-06T16:31:24+02:00. 4 = Multi. A string value from a predefined set of values. This type may occur multiple times for the same parameter. 5 = Single. A string value from a predefined set of values. 6 = Headline. A string value used mainly for grouping in layout. 7 = Tags. A pipe-separated list of product specific values. Eg: red\|green\|blue. |
+| ParameterType | enum(1, 2, 3, 4, 5, 6, 7) |  | The type of parameter. Required when creating a parameter. The type can't be changed, so an update either leaves it out or sends the current type. 1 = String. Any string value. 2 = Float. Any floating point number. Period as decimal separator and no thousands separator. Eg: 10001.789. 3 = DateTime. Any ISO 8601 date. Eg: 2017-03-06T16:31:24+02:00. 4 = Multi. A string value from a predefined set of values. This type may occur multiple times for the same parameter. 5 = Single. A string value from a predefined set of values. 6 = Headline. A string value used mainly for grouping in layout. 7 = Tags. A pipe-separated list of product specific values. Eg: red\|green\|blue. |
 | Name | string |  | The non-localized name of the parameter. |
 | LocalizedNames | Shared.Models.LocalizableContent[] |  | The localized names of the parameter. |
 
@@ -236,7 +236,7 @@ A parameter value for a product.
 |---|---|---|---|
 | ProductId | integer (int32) |  | The product id of the parameter. This value can be omitted if the value is part of a product request. |
 | ParameterId | integer (int32) |  | The unique identifier of the parameter that this value belongs to. |
-| Value | string |  | The identifying value of the parameter. Although always presented as a string, the data within Value must validate against the ProductParameterType of the parameter: String = Any string. Float = Any floating point number. DateTime = Any date. Multi = Any predefined value id from the predefined set of values for this parameter. Single = Any predefined value id from the predefined set of values for this parameter. Headline = Any string. Tags = Any string, as part of a pipe-separated list. A string containing the pipe (\|) character is not allowed. |
+| Value | string |  | The identifying value of the parameter. Although always presented as a string, the data within Value must validate against the ProductParameterType of the parameter: String = Any string. Float = A number with at most one point or comma as the decimal separator and no thousands separator. DateTime = Any date. Multi = Any predefined value id from the predefined set of values for this parameter. Single = Any predefined value id from the predefined set of values for this parameter. Headline = Any string. Tags = Any string, as part of a pipe-separated list. A string containing the pipe (\|) character is not allowed. |
 | LocalizedDescriptions | Shared.Models.LocalizableContent[] |  | The localized descriptions of the parameter. Only used for parameter types String or Headline. |
 
 ### Envelope-ProductParameter.Models.Read.ProductParameterValue
